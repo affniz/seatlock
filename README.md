@@ -1,5 +1,7 @@
 # seatlock
 
+[![CI](https://github.com/affniz/seatlock/actions/workflows/ci.yml/badge.svg)](https://github.com/affniz/seatlock/actions/workflows/ci.yml)
+
 A seat-booking service that can't oversell, and a load test that tries hard to make it.
 
 - Seats are **held with a TTL**, then **confirmed** (sold) or **released**. An abandoned checkout gives its seats back on its own.
@@ -63,6 +65,7 @@ Needs Node ≥ 22.18 (runs the TypeScript directly, no build) and Docker.
 npm install
 npm run db:up          # Postgres 18 on localhost:54400
 npm test               # 20 correctness tests, including real concurrency
+npm run check          # what CI runs: 2,000 users, every safe strategy, exits 1 on any oversell (~2 min)
 npm run bench          # flash-sale scenario, every strategy (~3-6 min; naive is the slow one)
 npm run bench -- --scenario all --repeat 3        # what the numbers above come from (~30 min)
 npm run bench -- --scenario hot-seat --guardrails off
@@ -78,6 +81,15 @@ curl -s -XPOST localhost:4100/events/1/holds -H 'content-type: application/json'
 ```
 
 (The benchmark resets the database each run. `npm run bench -- --scenario hot-seat --users 10 --strategy pessimistic` leaves a small event 1 behind to play with.)
+
+## Checked on every push
+
+[CI](.github/workflows/ci.yml) runs two jobs on every push and pull request:
+
+- **Typecheck + correctness tests**: the 20 tests in [`test/`](test/booking.test.ts) against a real Postgres.
+- **Load test, must not oversell**: `npm run check` runs all three scenarios with 2,000 simultaneous users against 4 app-server processes, for every strategy marked safe. It fails if any of them double-books a seat, sells a ticket twice, breaks a checkout, or returns an error it shouldn't. Deadlocks are allowed only for `pessimistic-unordered`, which exists to produce them. The results table lands on the Actions run page, and the raw JSON is attached to the run.
+
+The check has teeth: marking `naive` as safe, or no longer allowing the unordered strategy's deadlocks, makes it fail with the reason for each. An error from a safe strategy fails the build even when nothing was oversold, because that's how the confirm-path deadlock below first showed up.
 
 ## How it can't oversell
 
