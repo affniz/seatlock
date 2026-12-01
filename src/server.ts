@@ -2,7 +2,7 @@ import cluster from 'node:cluster';
 import http from 'node:http';
 import { eventSummary, releaseHold } from './booking.ts';
 import { config } from './config.ts';
-import { closePool, configurePool } from './db.ts';
+import { closePool, configurePool, PG, pgCode } from './db.ts';
 import { getStrategy, strategies, strategyNames } from './strategies/index.ts';
 import { startSweeper } from './sweeper.ts';
 import type { HoldRequest } from './types.ts';
@@ -137,8 +137,10 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
   } catch (err) {
     const message = (err as Error).message ?? String(err);
     const overloaded = /timeout exceeded when trying to connect/i.test(message);
-    if (!overloaded) console.error(`[worker ${process.pid}]`, err);
-    reply = overloaded ? [503, { error: 'overloaded' }] : [500, { error: 'internal', message }];
+    // Strategies that order their locks never get here with a deadlock; naive does, constantly.
+    const deadlock = pgCode(err) === PG.deadlock;
+    if (!overloaded && !deadlock) console.error(`[worker ${process.pid}]`, err);
+    reply = overloaded ? [503, { error: 'overloaded' }] : deadlock ? [503, { error: 'deadlock' }] : [500, { error: 'internal', message }];
   }
   const payload = JSON.stringify(reply[1]);
   res.writeHead(reply[0], { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) });

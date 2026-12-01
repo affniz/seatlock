@@ -61,10 +61,12 @@ CREATE INDEX IF NOT EXISTS tickets_event_idx ON tickets (event_id);
 
 -- The last line of defence ("guardrail"): whatever the application gets wrong, the database
 -- refuses to sell one seat twice. The benchmark can drop it (--guardrails off) to show what
--- the naive strategies do without it.
+-- the naive strategies do without it. (If a --guardrails off run left duplicate tickets behind,
+-- skip it here: the next benchmark or demo run resets the tables and puts it back.)
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tickets_one_per_seat') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tickets_one_per_seat')
+     AND NOT EXISTS (SELECT 1 FROM tickets GROUP BY seat_id HAVING count(*) > 1) THEN
     ALTER TABLE tickets ADD CONSTRAINT tickets_one_per_seat UNIQUE (seat_id);
   END IF;
 END $$;
