@@ -1,0 +1,895 @@
+{
+  "scenario": "flash-sale",
+  "ranAt": "2026-12-01T15:23:38.865Z",
+  "params": {
+    "users": 10000,
+    "rows": 20,
+    "perRow": 50,
+    "ttlMs": 4000,
+    "workers": 4,
+    "poolSize": 20,
+    "connections": 256,
+    "guardrails": true,
+    "seed": 42,
+    "repeat": 3
+  },
+  "results": [
+    {
+      "strategy": "naive",
+      "runs": 3,
+      "verdict": "✗ DOUBLE-BOOKED",
+      "doubleBooked": 23995,
+      "oversold": 0,
+      "failedCheckouts": 6734,
+      "phantomSold": 129,
+      "capacity": 1000,
+      "sold": 547,
+      "holds": 9911,
+      "errors": 89,
+      "retries": 0,
+      "gaveUp": 0,
+      "soldOutReplies": 0,
+      "confirmExpired": 838,
+      "p50": 96519.35354099999,
+      "p99": 109269.88862500002,
+      "drainMs": 109613.056416,
+      "claimAllMs": null,
+      "errorKinds": [
+        "internal",
+        "overloaded"
+      ],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": null,
+            "capacity": 1000,
+            "tickets": 546,
+            "seatsSold": 546,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 23361,
+            "doubleHeldSeats": 663,
+            "phantomSold": 117
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 10000,
+            "holdsGranted": 9759,
+            "usersWithHold": 9759,
+            "rejected": {},
+            "errors": {
+              "internal": 194,
+              "overloaded": 47
+            },
+            "serverRetries": 0,
+            "firstWaveDrainMs": 206015.992292,
+            "wallMs": 211268.931875,
+            "confirm": {
+              "ok": 265,
+              "expired": 841,
+              "alreadySold": 6476,
+              "error": 6
+            },
+            "released": 1019
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": null,
+            "capacity": 1000,
+            "tickets": 547,
+            "seatsSold": 547,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 23995,
+            "doubleHeldSeats": 676,
+            "phantomSold": 129
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 10000,
+            "holdsGranted": 10000,
+            "usersWithHold": 10000,
+            "rejected": {},
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 25727.745874999993,
+            "wallMs": 30888.588500000013,
+            "confirm": {
+              "ok": 265,
+              "expired": 786,
+              "alreadySold": 6734,
+              "error": 0
+            },
+            "released": 1041
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": null,
+            "capacity": 1000,
+            "tickets": 572,
+            "seatsSold": 572,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 23739,
+            "doubleHeldSeats": 665,
+            "phantomSold": 94
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 10000,
+            "holdsGranted": 9911,
+            "usersWithHold": 9911,
+            "rejected": {},
+            "errors": {
+              "internal": 89
+            },
+            "serverRetries": 0,
+            "firstWaveDrainMs": 109613.056416,
+            "wallMs": 114921.41829100001,
+            "confirm": {
+              "ok": 268,
+              "expired": 838,
+              "alreadySold": 6609,
+              "error": 1
+            },
+            "released": 1031
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "app-mutex",
+      "runs": 3,
+      "verdict": "✗ DOUBLE-BOOKED",
+      "doubleBooked": 1001,
+      "oversold": 0,
+      "failedCheckouts": 274,
+      "phantomSold": 106,
+      "capacity": 1000,
+      "sold": 931,
+      "holds": 871,
+      "errors": 5,
+      "retries": 0,
+      "gaveUp": 0,
+      "soldOutReplies": 36618,
+      "confirmExpired": 71,
+      "p50": 4209.220708000008,
+      "p99": 5234.303458000009,
+      "drainMs": 5252.51108299999,
+      "claimAllMs": 2590.004,
+      "errorKinds": [
+        "internal"
+      ],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": 2590.004,
+            "capacity": 1000,
+            "tickets": 957,
+            "seatsSold": 957,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 636,
+            "doubleHeldSeats": 298,
+            "phantomSold": 40
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 37495,
+            "holdsGranted": 871,
+            "usersWithHold": 871,
+            "rejected": {
+              "sold_out": 36618
+            },
+            "errors": {
+              "internal": 6
+            },
+            "serverRetries": 0,
+            "firstWaveDrainMs": 7753.424167000048,
+            "wallMs": 16616.87170900003,
+            "confirm": {
+              "ok": 419,
+              "expired": 73,
+              "alreadySold": 195,
+              "error": 0
+            },
+            "released": 81
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 2656.993,
+            "capacity": 1000,
+            "tickets": 931,
+            "seatsSold": 931,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 722,
+            "doubleHeldSeats": 356,
+            "phantomSold": 69
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 37675,
+            "holdsGranted": 871,
+            "usersWithHold": 871,
+            "rejected": {
+              "sold_out": 36799
+            },
+            "errors": {
+              "internal": 5
+            },
+            "serverRetries": 0,
+            "firstWaveDrainMs": 5252.51108299999,
+            "wallMs": 14782.110125000007,
+            "confirm": {
+              "ok": 404,
+              "expired": 71,
+              "alreadySold": 201,
+              "error": 0
+            },
+            "released": 87
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 510.25,
+            "capacity": 1000,
+            "tickets": 893,
+            "seatsSold": 893,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 1001,
+            "doubleHeldSeats": 787,
+            "phantomSold": 106
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 37414,
+            "holdsGranted": 911,
+            "usersWithHold": 911,
+            "rejected": {
+              "sold_out": 36501
+            },
+            "errors": {
+              "internal": 2
+            },
+            "serverRetries": 0,
+            "firstWaveDrainMs": 3510.5343750000466,
+            "wallMs": 13892.19650000002,
+            "confirm": {
+              "ok": 382,
+              "expired": 57,
+              "alreadySold": 274,
+              "error": 0
+            },
+            "released": 85
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "pessimistic",
+      "runs": 3,
+      "verdict": "✓ correct",
+      "doubleBooked": 0,
+      "oversold": 0,
+      "failedCheckouts": 0,
+      "phantomSold": 0,
+      "capacity": 1000,
+      "sold": 997,
+      "holds": 627,
+      "errors": 0,
+      "retries": 0,
+      "gaveUp": 0,
+      "soldOutReplies": 37572,
+      "confirmExpired": 53,
+      "p50": 2315.1606249999604,
+      "p99": 4636.153833999997,
+      "drainMs": 7775.03933400003,
+      "claimAllMs": 537.581,
+      "errorKinds": [],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": 616.996,
+            "capacity": 1000,
+            "tickets": 998,
+            "seatsSold": 998,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38215,
+            "holdsGranted": 658,
+            "usersWithHold": 658,
+            "rejected": {
+              "sold_out": 37557
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 8273.472083,
+            "wallMs": 15952.657082999998,
+            "confirm": {
+              "ok": 448,
+              "expired": 67,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 58
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 501.169,
+            "capacity": 1000,
+            "tickets": 997,
+            "seatsSold": 997,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38199,
+            "holdsGranted": 627,
+            "usersWithHold": 627,
+            "rejected": {
+              "sold_out": 37572
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 7775.03933400003,
+            "wallMs": 14515.508750000037,
+            "confirm": {
+              "ok": 447,
+              "expired": 47,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 61
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 537.581,
+            "capacity": 1000,
+            "tickets": 997,
+            "seatsSold": 997,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38342,
+            "holdsGranted": 625,
+            "usersWithHold": 625,
+            "rejected": {
+              "sold_out": 37717
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 4081.5661669999827,
+            "wallMs": 18297.490332999965,
+            "confirm": {
+              "ok": 433,
+              "expired": 53,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 53
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "skip-locked",
+      "runs": 3,
+      "verdict": "✓ correct",
+      "doubleBooked": 0,
+      "oversold": 0,
+      "failedCheckouts": 0,
+      "phantomSold": 0,
+      "capacity": 1000,
+      "sold": 987,
+      "holds": 598,
+      "errors": 0,
+      "retries": 0,
+      "gaveUp": 0,
+      "soldOutReplies": 37829,
+      "confirmExpired": 40,
+      "p50": 1950.9404169999762,
+      "p99": 3119.2728329999954,
+      "drainMs": 3159.7474999999977,
+      "claimAllMs": 489.793,
+      "errorKinds": [],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": 489.793,
+            "capacity": 1000,
+            "tickets": 987,
+            "seatsSold": 987,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38427,
+            "holdsGranted": 598,
+            "usersWithHold": 598,
+            "rejected": {
+              "sold_out": 37829
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 3064.8106670000125,
+            "wallMs": 13752.473791999975,
+            "confirm": {
+              "ok": 436,
+              "expired": 40,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 52
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 532.874,
+            "capacity": 1000,
+            "tickets": 982,
+            "seatsSold": 982,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38430,
+            "holdsGranted": 602,
+            "usersWithHold": 602,
+            "rejected": {
+              "sold_out": 37828
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 3328.085583999986,
+            "wallMs": 13598.95325000002,
+            "confirm": {
+              "ok": 425,
+              "expired": 46,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 55
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 277.241,
+            "capacity": 1000,
+            "tickets": 994,
+            "seatsSold": 994,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38458,
+            "holdsGranted": 579,
+            "usersWithHold": 579,
+            "rejected": {
+              "sold_out": 37879
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 3159.7474999999977,
+            "wallMs": 12383.729165999976,
+            "confirm": {
+              "ok": 424,
+              "expired": 31,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 49
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "single-statement",
+      "runs": 3,
+      "verdict": "✓ correct",
+      "doubleBooked": 0,
+      "oversold": 0,
+      "failedCheckouts": 0,
+      "phantomSold": 0,
+      "capacity": 1000,
+      "sold": 995,
+      "holds": 617,
+      "errors": 0,
+      "retries": 0,
+      "gaveUp": 0,
+      "soldOutReplies": 37741,
+      "confirmExpired": 50,
+      "p50": 1945.9787090000464,
+      "p99": 3354.8487090000417,
+      "drainMs": 6851.148625000031,
+      "claimAllMs": 367.189,
+      "errorKinds": [],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": 275.584,
+            "capacity": 1000,
+            "tickets": 995,
+            "seatsSold": 995,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38363,
+            "holdsGranted": 605,
+            "usersWithHold": 605,
+            "rejected": {
+              "sold_out": 37758
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 4657.998082999955,
+            "wallMs": 14063.538499999966,
+            "confirm": {
+              "ok": 426,
+              "expired": 50,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 59
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 367.189,
+            "capacity": 1000,
+            "tickets": 994,
+            "seatsSold": 994,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38358,
+            "holdsGranted": 617,
+            "usersWithHold": 617,
+            "rejected": {
+              "sold_out": 37741
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 12083.47875000001,
+            "wallMs": 15856.921541999967,
+            "confirm": {
+              "ok": 440,
+              "expired": 44,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 54
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 416.351,
+            "capacity": 1000,
+            "tickets": 996,
+            "seatsSold": 996,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38361,
+            "holdsGranted": 637,
+            "usersWithHold": 637,
+            "rejected": {
+              "sold_out": 37724
+            },
+            "errors": {},
+            "serverRetries": 0,
+            "firstWaveDrainMs": 6851.148625000031,
+            "wallMs": 17706.966000000015,
+            "confirm": {
+              "ok": 441,
+              "expired": 60,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 51
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "optimistic",
+      "runs": 3,
+      "verdict": "✓ correct",
+      "doubleBooked": 0,
+      "oversold": 0,
+      "failedCheckouts": 0,
+      "phantomSold": 0,
+      "capacity": 1000,
+      "sold": 990,
+      "holds": 793,
+      "errors": 0,
+      "retries": 12431,
+      "gaveUp": 621,
+      "soldOutReplies": 36324,
+      "confirmExpired": 57,
+      "p50": 4006.3590829999885,
+      "p99": 6899.075582999969,
+      "drainMs": 7566.2523330000695,
+      "claimAllMs": 1829.047,
+      "errorKinds": [],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": 2329.209,
+            "capacity": 1000,
+            "tickets": 994,
+            "seatsSold": 994,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 37669,
+            "holdsGranted": 797,
+            "usersWithHold": 797,
+            "rejected": {
+              "contention": 621,
+              "sold_out": 36251
+            },
+            "errors": {},
+            "serverRetries": 12612,
+            "firstWaveDrainMs": 8834.696916999994,
+            "wallMs": 17336.589833999984,
+            "confirm": {
+              "ok": 558,
+              "expired": 57,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 82
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 1478.708,
+            "capacity": 1000,
+            "tickets": 987,
+            "seatsSold": 987,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 37814,
+            "holdsGranted": 769,
+            "usersWithHold": 769,
+            "rejected": {
+              "contention": 577,
+              "sold_out": 36468
+            },
+            "errors": {},
+            "serverRetries": 10152,
+            "firstWaveDrainMs": 6501.384707999998,
+            "wallMs": 18705.156457999954,
+            "confirm": {
+              "ok": 536,
+              "expired": 69,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 71
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 1829.047,
+            "capacity": 1000,
+            "tickets": 990,
+            "seatsSold": 990,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 37743,
+            "holdsGranted": 793,
+            "usersWithHold": 793,
+            "rejected": {
+              "contention": 626,
+              "sold_out": 36324
+            },
+            "errors": {},
+            "serverRetries": 12431,
+            "firstWaveDrainMs": 7566.2523330000695,
+            "wallMs": 14549.366541999974,
+            "confirm": {
+              "ok": 556,
+              "expired": 51,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 80
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "serializable",
+      "runs": 3,
+      "verdict": "✓ correct",
+      "doubleBooked": 0,
+      "oversold": 0,
+      "failedCheckouts": 0,
+      "phantomSold": 0,
+      "capacity": 1000,
+      "sold": 997,
+      "holds": 607,
+      "errors": 0,
+      "retries": 19590,
+      "gaveUp": 3014,
+      "soldOutReplies": 34612,
+      "confirmExpired": 34,
+      "p50": 8935.240416000015,
+      "p99": 11790.199166000006,
+      "drainMs": 11855.953500000061,
+      "claimAllMs": 8408.917,
+      "errorKinds": [],
+      "raw": [
+        {
+          "audit": {
+            "claimAllMs": 8148.055,
+            "capacity": 1000,
+            "tickets": 997,
+            "seatsSold": 997,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38253,
+            "holdsGranted": 607,
+            "usersWithHold": 607,
+            "rejected": {
+              "contention": 2976,
+              "sold_out": 34670
+            },
+            "errors": {},
+            "serverRetries": 19590,
+            "firstWaveDrainMs": 11159.691624999978,
+            "wallMs": 21238.078416000004,
+            "confirm": {
+              "ok": 439,
+              "expired": 32,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 59
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 10201.661,
+            "capacity": 1000,
+            "tickets": 999,
+            "seatsSold": 999,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38279,
+            "holdsGranted": 599,
+            "usersWithHold": 599,
+            "rejected": {
+              "contention": 3068,
+              "sold_out": 34612
+            },
+            "errors": {},
+            "serverRetries": 19481,
+            "firstWaveDrainMs": 12370.61404200003,
+            "wallMs": 24363.899084000033,
+            "confirm": {
+              "ok": 429,
+              "expired": 34,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 55
+          }
+        },
+        {
+          "audit": {
+            "claimAllMs": 8408.917,
+            "capacity": 1000,
+            "tickets": 995,
+            "seatsSold": 995,
+            "oversold": 0,
+            "doubleSoldSeats": 0,
+            "doubleGrants": 0,
+            "doubleHeldSeats": 0,
+            "phantomSold": 0
+          },
+          "load": {
+            "users": 10000,
+            "holdRequests": 38108,
+            "holdsGranted": 663,
+            "usersWithHold": 663,
+            "rejected": {
+              "contention": 3014,
+              "sold_out": 34431
+            },
+            "errors": {},
+            "serverRetries": 20448,
+            "firstWaveDrainMs": 11855.953500000061,
+            "wallMs": 23226.41495799995,
+            "confirm": {
+              "ok": 442,
+              "expired": 48,
+              "alreadySold": 0,
+              "error": 0
+            },
+            "released": 68
+          }
+        }
+      ]
+    }
+  ]
+}

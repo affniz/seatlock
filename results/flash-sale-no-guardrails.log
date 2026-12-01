@@ -1,0 +1,17 @@
+
+━━ flash-sale ━━ Tickets drop: every user asks for 1-4 "best available" seats at the same instant. Rejected users refresh up to 3 times. Holds expire after the TTL and the seats go back on sale.
+   10,000 users · 1,000 seats · hold TTL 4s · 4 app workers × 20 pg conns · guardrail OFF
+
+   naive                  ✗ OVERSOLD      sold 17,365/1,000 · double-booked 24,001 · all claimed in — · all 10,000 answered in 12.13s
+   app-mutex              ✗ OVERSOLD      sold 2,169/1,000 · double-booked 1,976 · all claimed in 0.51s · all 10,000 answered in 2.87s
+
+   strategy   verdict     double-booked  oversold  failed checkouts      sold / cap  errors  retries  p50 click  p99 click  all seats claimed  all 10,000 answered
+   ─────────  ──────────  ─────────────  ────────  ────────────────  ──────────────  ──────  ───────  ─────────  ─────────  ─────────────────  ───────────────────
+   naive      ✗ OVERSOLD         24,001    16,695                 0  17,365 / 1,000       0        0     5811ms    11995ms                  —               12.13s
+   app-mutex  ✗ OVERSOLD          1,976     1,171                 0   2,169 / 1,000       0        0     1515ms     2849ms              0.51s                2.87s
+
+   double-booked: holds granted on a seat someone else still held (DB audit) · oversold: tickets beyond one per seat
+   failed checkouts: paid for a "held" seat, then told it was sold · p50/p99 click: latency of each user's first click
+   all seats claimed: first hold → every seat held at least once (DB clock) · answered: until the last first click got a reply
+   → results/flash-sale-no-guardrails.json
+exit 0

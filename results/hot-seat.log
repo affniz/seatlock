@@ -1,0 +1,41 @@
+
+━━ hot-seat ━━ Every user clicks the same front-row seat at the same instant. Exactly one may get it.
+   10,000 users · 500 seats · hold TTL 60s · 4 app workers × 20 pg conns · guardrail ON · 3 runs each: median performance, worst-case correctness
+
+   naive                  ✗ DOUBLE-BOOKED sold 1/500 · double-booked 204 · all claimed in — · all 10,000 answered in 3.22s
+                          ✗ DOUBLE-BOOKED sold 1/500 · double-booked 34 · all claimed in — · all 10,000 answered in 1.68s
+                          ✗ DOUBLE-BOOKED sold 1/500 · double-booked 111 · all claimed in — · all 10,000 answered in 1.69s
+   app-mutex              ✗ DOUBLE-BOOKED sold 1/500 · double-booked 3 · all claimed in — · all 10,000 answered in 3.12s
+                          ✗ DOUBLE-BOOKED sold 1/500 · double-booked 3 · all claimed in — · all 10,000 answered in 1.92s
+                          ✗ DOUBLE-BOOKED sold 1/500 · double-booked 3 · all claimed in — · all 10,000 answered in 1.87s
+   pessimistic            ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 5.13s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 4.71s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 4.78s
+   pessimistic-unordered  skipped (one seat per request: same code path as pessimistic)
+   skip-locked            ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 2.18s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 2.73s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 1.98s
+   single-statement       ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 2.09s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 1.82s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 1.68s
+   optimistic             ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 1.46s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 1.34s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 2.06s
+   serializable           ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 2.92s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 3.45s
+                          ✓ correct       sold 1/500 · double-booked 0 · all claimed in — · all 10,000 answered in 2.75s
+
+   strategy          verdict          double-booked  oversold  failed checkouts  sold / cap  errors  retries  p50 click  p99 click  all seats claimed  all 10,000 answered
+   ────────────────  ───────────────  ─────────────  ────────  ────────────────  ──────────  ──────  ───────  ─────────  ─────────  ─────────────────  ───────────────────
+   naive             ✗ DOUBLE-BOOKED            204         0               204     1 / 500       0        0      980ms     1675ms                  —                1.69s
+   app-mutex         ✗ DOUBLE-BOOKED              3         0                 3     1 / 500       0        0     1169ms     1909ms                  —                1.92s
+   pessimistic       ✓ correct                    0         0                 0     1 / 500       0        0     2152ms     4751ms                  —                4.78s
+   skip-locked       ✓ correct                    0         0                 0     1 / 500       0        0     1089ms     2170ms                  —                2.18s
+   single-statement  ✓ correct                    0         0                 0     1 / 500       0        0      941ms     1812ms                  —                1.82s
+   optimistic        ✓ correct                    0         0                 0     1 / 500       0      190      808ms     1452ms                  —                1.46s
+   serializable      ✓ correct                    0         0                 0     1 / 500       0       79     1313ms     2910ms                  —                2.92s
+
+   double-booked: holds granted on a seat someone else still held (DB audit) · oversold: tickets beyond one per seat
+   failed checkouts: paid for a "held" seat, then told it was sold · p50/p99 click: latency of each user's first click
+   all seats claimed: first hold → every seat held at least once (DB clock) · answered: until the last first click got a reply
+   → results/hot-seat.json

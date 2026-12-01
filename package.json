@@ -1,0 +1,28 @@
+{
+  "name": "seatlock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A seat booking service that can't oversell, and a load test that proves it.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down -v",
+    "db:migrate": "node scripts/migrate.ts",
+    "start": "node src/server.ts",
+    "bench": "node bench/bench.ts",
+    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "undici": "^8.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  }
+}
