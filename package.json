@@ -13,6 +13,7 @@
     "db:migrate": "node scripts/migrate.ts",
     "start": "node src/server.ts",
     "bench": "node bench/bench.ts",
+    "check": "node bench/bench.ts --scenario all --strategy safe --users 2000 --check --out .check-results",
     "test": "node --test --test-concurrency=1 test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

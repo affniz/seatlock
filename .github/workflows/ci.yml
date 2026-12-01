@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck + correctness tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Start Postgres
+        run: npm run db:up
+      - run: npm test
+
+  oversell-check:
+    # Every strategy that claims to be safe, every scenario, 2,000 simultaneous users,
+    # through 4 app-server processes. Fails on any double-booking, oversold ticket,
+    # broken checkout or unexpected error, as measured by auditing Postgres afterwards.
+    name: Load test (2,000 users, must not oversell)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start Postgres
+        run: npm run db:up
+      - name: Run the oversell check
+        run: npm run check
+      - name: Upload raw results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: oversell-check-results
+          path: .check-results/
+          if-no-files-found: ignore
