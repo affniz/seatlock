@@ -7,6 +7,9 @@ A seat-booking service that can't oversell, and a load test that tries hard to m
 - Seats are **held with a TTL**, then **confirmed** (sold) or **released**. An abandoned checkout gives its seats back on its own.
 - The same API runs on **eight concurrency strategies**: naive read-then-write, an in-process mutex, pessimistic `FOR UPDATE`, the same with unordered locks, `SKIP LOCKED`, a single-statement variant, optimistic version checks, and `SERIALIZABLE`. Two are deliberately broken and one deliberately deadlocks, to show *why* the others are built the way they are.
 - The benchmark fires **10,000 users at one concert in the same instant**, through HTTP, against 4 app-server processes. Then it **audits Postgres directly**, so a strategy can't pass by reporting success it didn't have.
+- A **[live demo](#live-demo)** (`npm run demo`) runs the same load against a seat map you watch fill in, seat by seat, while it happens.
+
+![The live demo mid-run: 10,000 fans on a seat map with the naive strategy. Red seats are promised to two people at once; amber seats are held in checkout; the counters show 135 failed checkouts so far.](docs/demo-naive-live.png)
 
 ## Results
 
@@ -64,6 +67,7 @@ Needs Node ≥ 22.18 (runs the TypeScript directly, no build) and Docker.
 ```bash
 npm install
 npm run db:up          # Postgres 18 on localhost:54400
+npm run demo           # the live demo on http://localhost:4200
 npm test               # 20 correctness tests, including real concurrency
 npm run check          # what CI runs: 2,000 users, every safe strategy, exits 1 on any oversell (~2 min)
 npm run bench          # flash-sale scenario, every strategy (~3-6 min; naive is the slow one)
@@ -81,6 +85,26 @@ curl -s -XPOST localhost:4100/events/1/holds -H 'content-type: application/json'
 ```
 
 (The benchmark resets the database each run. `npm run bench -- --scenario hot-seat --users 10 --strategy pessimistic` leaves a small event 1 behind to play with.)
+
+## Live demo
+
+```bash
+npm run demo           # http://localhost:4200
+```
+
+Pick a scenario, a strategy and a crowd size, press **Run**, and watch the seat map while it happens. The same seeded crowd is used every time, so switching strategy is the only thing that changes. It runs the same load runner and database audit as the benchmark, against the same 4 app-server processes.
+
+| naive: 441 double-bookings, 136 failed checkouts | pessimistic: the same 10,000 fans, zero |
+|---|---|
+| ![The naive run finished: most seats sold, many with a red ring marking that they were double-booked, and a "Double-booked" verdict](docs/demo-naive.png) | ![The pessimistic run finished: seats sold with no red rings, and a "Correct" verdict](docs/demo-pessimistic.png) |
+
+- **The map is drawn from the database, not from what the API said.** "Promised to 2+ people right now" counts live holds per seat in the holds table. The seat row can't show it, because it only remembers whoever wrote it last, which is exactly how naive hides its double-bookings. When the run ends, every seat the audit found double-booked keeps a red ring.
+- **The counters** show answers per second, holds granted, seats sold vs. tickets issued (they disagree when naive's half-finished checkouts leave seats marked sold with no ticket), failed checkouts, errors by kind, and first-click latency.
+- **Runs** lists every run with its audited verdict; click one to see its final map. **Benchmark results** charts the committed 10,000-user numbers.
+- **Try:** naive, then pessimistic. Then `pessimistic-unordered` for deadlocks, the guardrail off for real double sales, or `npm run demo -- --workers 1` to watch app-mutex become correct on a single server.
+- **Stop** ends a run early and still audits what happened. You'll want it for naive's flash sale: past a couple of thousand fans its blind writes start deadlocking against each other, and a run can take minutes.
+
+Each run resets the database, so don't run the demo and the benchmark against the same database at the same time.
 
 ## Checked on every push
 
@@ -185,6 +209,8 @@ src/server.ts                  HTTP API, Node cluster, sweeper in the primary
 bench/scenarios.ts             the crowds (seeded)
 bench/runner.ts                10k virtual users behind one barrier
 bench/audit.ts                 ground truth from Postgres
+demo/demo.ts                   live demo server: runs, live seat state, history
+demo/index.html, app.js        the page (plain JS, no build step)
 test/booking.test.ts           correctness tests
 ```
 

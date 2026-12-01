@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>seatlock · live</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>seatlock</h1>
+        <p class="tagline">Thousands of fans, one concert, the same instant. Does anyone get a seat that's already taken?</p>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <a href="#live" data-tab="live">Live</a>
+        <a href="#results" data-tab="results">Benchmark results</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="tab-live" class="tab">
+        <form id="controls" class="controls">
+          <label class="field">
+            <span class="field-label">Scenario</span>
+            <select id="scenario"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Strategy</span>
+            <select id="strategy"></select>
+          </label>
+          <fieldset class="field">
+            <legend class="field-label">Users</legend>
+            <div class="seg" id="users"></div>
+          </fieldset>
+          <label class="toggle" title="The UNIQUE(seat_id) constraint on tickets: the database's last line of defence">
+            <input type="checkbox" id="guardrails" checked />
+            <span>Guardrail <code>UNIQUE(seat_id)</code></span>
+          </label>
+          <div class="actions">
+            <button id="stop" type="button" hidden>Stop</button>
+            <button id="run" type="submit">Run</button>
+          </div>
+        </form>
+        <p class="explain"><span id="scenario-desc"></span> <span id="strategy-desc"></span></p>
+        <p id="form-error" class="form-error" hidden></p>
+
+        <div class="live-grid">
+          <section class="card map-card">
+            <div class="card-head">
+              <h2 id="map-title">Seat map</h2>
+              <span id="map-meta" class="muted"></span>
+            </div>
+            <div id="viewing" class="viewing" hidden></div>
+            <div class="stage">Stage</div>
+            <div id="map" class="map" role="img" aria-label="Seat map"></div>
+            <ul class="legend" aria-label="Legend">
+              <li><i class="seat s-F"></i>Free</li>
+              <li><i class="seat s-H"></i>Held (in checkout)</li>
+              <li><i class="seat s-S"></i>Sold</li>
+              <li><i class="seat s-D still"></i>Promised to 2+ people right now</li>
+              <li><i class="seat s-X"></i>Sold more than once</li>
+              <li><i class="seat s-S scar"></i>Was double-booked</li>
+            </ul>
+          </section>
+
+          <aside class="side">
+            <div id="verdict" class="verdict" aria-live="polite"></div>
+            <div id="tiles" class="tiles"></div>
+          </aside>
+        </div>
+
+        <section class="card history-card">
+          <div class="card-head">
+            <h2>Runs</h2>
+            <span class="muted">Click a run to see its final seat map. Runs reset the database.</span>
+          </div>
+          <div class="table-wrap">
+            <table id="history" class="data">
+              <thead>
+                <tr>
+                  <th>#</th><th>Scenario</th><th>Strategy</th><th class="num">Users</th><th>Guardrail</th><th>Verdict</th>
+                  <th class="num">Double-booked</th><th class="num">Oversold</th><th class="num">Failed checkouts</th>
+                  <th class="num">Sold / cap</th><th class="num">p99 click</th><th class="num">All answered</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="tab-results" class="tab" hidden>
+        <div id="results"></div>
+      </section>
+    </main>
+
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

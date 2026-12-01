@@ -10,14 +10,13 @@
 //
 // Spawns its own API server unless you pass --url.
 
-import { spawn, type ChildProcess } from 'node:child_process';
 import { appendFile, mkdir, writeFile } from 'node:fs/promises';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { migrate, resetAll, seedVenue, setGuardrails } from '../src/admin.ts';
 import { closePool } from '../src/db.ts';
 import { strategies, strategyNames } from '../src/strategies/index.ts';
-import { audit, type Audit } from './audit.ts';
+import { startApiServer } from './api-process.ts';
+import { audit, verdict, type Audit } from './audit.ts';
 import { percentile, runLoad, type LoadResult } from './runner.ts';
 import { scenarios, seededRng } from './scenarios.ts';
 
@@ -67,7 +66,11 @@ type Run = { load: LoadResult; audit: Audit };
 type Summary = ReturnType<typeof summarize>;
 
 await migrate();
-const server = args.url ? null : await startServer();
+const server = args.url
+  ? null
+  : await startApiServer({ port: Number(args.port), workers, poolSize: Number(args['pool-size']) }).catch((e: Error) =>
+      die(`${e.message}${/listening/.test(e.message) ? ' (or pass --url to use it)' : ''}`),
+    );
 const baseUrl = args.url ?? `http://localhost:${args.port}`;
 
 try {
@@ -217,13 +220,6 @@ function summarize(strategy: string, runs: Run[]) {
   };
 }
 
-function verdict(a: Audit): string {
-  if (a.oversold > 0 || a.tickets > a.capacity) return '✗ OVERSOLD';
-  if (a.doubleGrants > 0) return '✗ DOUBLE-BOOKED';
-  if (a.phantomSold > 0) return '✗ INCONSISTENT';
-  return '✓ correct';
-}
-
 // ─── Reporting ────────────────────────────────────────────────────────────────────
 
 function printTable(rows: Summary[], users: number) {
@@ -270,25 +266,6 @@ function ms(n: number) {
 }
 function secs(n: number) {
   return `${(n / 1000).toFixed(2)}s`;
-}
-
-// ─── Server lifecycle ─────────────────────────────────────────────────────────────
-
-async function startServer(): Promise<ChildProcess> {
-  const url = `http://localhost:${args.port}/health`;
-  if (await fetch(url).then(() => true, () => false)) {
-    die(`something is already listening on :${args.port}. Stop it, pass --port, or pass --url to use it.`);
-  }
-  const child = spawn(process.execPath, ['src/server.ts'], {
-    env: { ...process.env, PORT: args.port, WORKERS: String(workers), PG_POOL_SIZE: args['pool-size'] },
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
-  for (let i = 0; i < 100; i++) {
-    if (await fetch(url).then((r) => r.ok, () => false)) return child;
-    await sleep(100);
-  }
-  child.kill();
-  die('API server did not come up');
 }
 
 function die(msg: string): never {
